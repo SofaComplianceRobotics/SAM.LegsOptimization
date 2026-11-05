@@ -23,12 +23,12 @@ from animation import Movements
 
 mode = 'trial' 
 #config1
-study_name = 'no-name-33d159f7-222c-479e-a350-10578a57c9ae'
-trial_number = '32'
+# study_name = 'no-name-33d159f7-222c-479e-a350-10578a57c9ae'
+# trial_number = '32'
 
 #config2
-# study_name = 'no-name-24d6c80a-3090-4cc5-ae7e-8642c47ff59e'
-# trial_number = '94'
+study_name = 'no-name-24d6c80a-3090-4cc5-ae7e-8642c47ff59e'
+trial_number = '94'
 
 trial_path = os.path.dirname(os.path.realpath(__file__))+'/../results/'+study_name+'/'+trial_number+'/params.json'
 
@@ -46,12 +46,12 @@ center_part_leg_height_difference = 60
 # Short Leg parameters
 low_leg_name = 'low'
 low_leg_points = 5
-low_leg_cross_section = [5,0.75]
+low_leg_cross_section = [10,5]
 low_leg_height = 80 #80
 low_leg_beams = 30
-low_leg_young_modulus = 210e6 #189e6
-low_leg_poisson_ratio = 0.27
-low_leg_density = 7.9e-6
+low_leg_young_modulus = 400e3 #189e6
+low_leg_poisson_ratio = 0.47
+low_leg_density = 1.16e-6
 low_leg_motor_distance_center = 100
 low_leg_pulley_radius = 50
 low_leg_pulley_fixture_depth = 30
@@ -60,11 +60,11 @@ low_leg_center_part_fixture_depth = 15
 # Long leg parameters #TO Do create class parameters for motors, legs
 high_leg_name = 'high'
 high_leg_points = 5
-high_leg_cross_section = [5,0.75]
+high_leg_cross_section = [10,5]
 high_leg_beams = 30
-high_leg_young_modulus = 210e6 #189e3
-high_leg_poisson_ratio = 0.27
-high_leg_density = 7.9e-6
+high_leg_young_modulus = 400e3 #189e3
+high_leg_poisson_ratio = 0.47
+high_leg_density = 1.16e-6
 high_leg_motor_distance_center = 100
 high_leg_pulley_radius = 50
 high_leg_pulley_fixture_depth = 30

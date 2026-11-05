@@ -374,7 +374,7 @@ class SamLeg(Sofa.Prefab):
 
         #First the base
         
-        boxes = [[0, 0, -5., 10., 30., 5.]]
+        boxes = [[0, 0, -5., 10., 20., 5.]]
         
         tr = positions[0]
         indice = int(self.name.value[-1])

@@ -43,7 +43,7 @@ class SamGUI(Sofa.Core.Controller):
             MyGui.SimulationState.addData("Angles", "M" + str(i), sam.motors[i].JointActuator.angle)
 
         # My Robot Tab
-        MyGui.MyRobotWindow.addSetting("Max TCP speed (mm/s)", sam.effector.EffectorCoord.maxSpeed, 0, 2000)
+        #MyGui.MyRobotWindow.addSetting("Max TCP speed (mm/s)", sam.effector.EffectorCoord.maxSpeed, 0, 2000)
         for i, leg in enumerate(sam.legs):
             if (leg is not None):
                 group = "M" + str(i)

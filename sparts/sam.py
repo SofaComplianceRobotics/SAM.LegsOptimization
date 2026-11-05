@@ -189,14 +189,14 @@ class Sam(Sofa.Prefab) :
                              rotation = rotation,
                              massDensity = legsMassDensity[i] if i < len(legsMassDensity) else legsMassDensity[0],
                              poissonRatio = legsPoissonRatio[i] if i < len(legsPoissonRatio) else legsPoissonRatio[0],
-                             youngModulus = legsYoungModulus[i] if i < len(legsYoungModulus) else legsYoungModulus[0],
+                             youngModulus =legsYoungModulus[i] if i < len(legsYoungModulus) else legsYoungModulus[0],# 3.15e5,#
                              positions = legsPositions[i] if i < len(legsPositions) else legsPositions[0],
                              nodes = legsMeshData[i][0] if i < len(legsMeshData) else legsMeshData[0][0],
                              triangles = legsMeshData[i][1] if i < len(legsMeshData) else legsMeshData[0][1],
                              collisionNodes = legsCollisionMeshData[i][0] if i < len(legsCollisionMeshData) else legsCollisionMeshData[0][0],
                              collisionTriangles = legsCollisionMeshData[i][1] if i < len(legsCollisionMeshData) else legsCollisionMeshData[0][1],
-                             thickness = legsThickness[i] if i < len(legsThickness) else legsThickness[0],
-                             width = legsWidth[i] if i < len(legsWidth) else legsWidth[0],
+                             thickness = legsThickness[i] if i < len(legsThickness) else legsThickness[0], #5,
+                             width = legsWidth[i] if i < len(legsWidth) else legsWidth[0], #10,
                              mode = self.mode.value)
 
                 self.legs.append(leg)
@@ -240,7 +240,7 @@ class Sam(Sofa.Prefab) :
                                             mode = self.mode.value
                                             )
             
-            self.effector = self.centerpart.addChild("Effector")
+            #self.effector = self.centerpart.addChild("Effector")
 
             self.addChild(self.centerpart)
 
@@ -259,7 +259,7 @@ class Sam(Sofa.Prefab) :
                     actuators.append(motor.JointActuator.displacement)
             else:
                 actuators.append(None)
-        self.getRoot().addObject(MotorController(actuators, name="MotorController"))
+        #self.getRoot().addObject(MotorController(actuators, name="MotorController"))
 
     def addInverseComponentAndGUI(self, 
                                   targetMechaLink,

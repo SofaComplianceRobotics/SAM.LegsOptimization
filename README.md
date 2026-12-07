@@ -1,2 +1,2 @@
 Sam With 6 legs insipred from lianford robot
-<img width="2543" height="1343" alt="image" src="https://github.com/user-attachments/assets/da35bf27-9877-4297-aa6c-d045ba90f434" />
+<img width="1200" height="634" alt="SAM-compressed" src="https://github.com/user-attachments/assets/d4d6029f-a292-4c31-8814-a1213dd9841f" />

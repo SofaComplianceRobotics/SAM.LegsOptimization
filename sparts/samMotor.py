@@ -1,5 +1,7 @@
+import os
+import sys
 import Sofa
-from splib3.loaders import getLoadingLocation
+# from splib3.loaders import getLoadingLocation
 from shape.optDrum import OptDrum
 
 class SamMotor(Sofa.Prefab):
@@ -23,13 +25,13 @@ class SamMotor(Sofa.Prefab):
     ```
     """
     prefabData = [
-        {'name': 'rotation', 'type': 'Vec3d', 'help': 'Rotation', 'default': [0.0, 0.0, 0.0]},
-        {'name': 'tempvisurotation', 'type': 'Vec3d', 'help': 'Rotation', 'default': [0.0, 0.0, 0.0]},
-        {'name': 'translation', 'type': 'Vec3d', 'help': 'Translation', 'default': [0.0, 0.0, 0.0]},
-        {'name': 'scale3d', 'type': 'Vec3d', 'help': 'Scale 3d', 'default': [1.0, 1.0, 1.0]},
-        {'name': 'color', 'help': '', 'type': 'Vec4f', 'default': [0.2, 0.2, 0.2, 1.0]},
-        {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
-    ]
+                    {'name': 'rotation', 'type': 'Vec3d', 'help': 'Rotation', 'default': [0.0, 0.0, 0.0]},
+                    {'name': 'tempvisurotation', 'type': 'Vec3d', 'help': 'Rotation', 'default': [0.0, 0.0, 0.0]},
+                    {'name': 'translation', 'type': 'Vec3d', 'help': 'Translation', 'default': [0.0, 0.0, 0.0]},
+                    {'name': 'scale3d', 'type': 'Vec3d', 'help': 'Scale 3d', 'default': [1.0, 1.0, 1.0]},
+                    {'name': 'color', 'help': '', 'type': 'Vec4f', 'default': [0.2, 0.2, 0.2, 1.0]},
+                    {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
+                ]
 
     def __init__(self, *args, **kwargs):
         Sofa.Prefab.__init__(self, *args, **kwargs)
@@ -74,7 +76,7 @@ class SamMotor(Sofa.Prefab):
         
         self.addObject('ArticulatedHierarchyContainer')
         
-        if self.mode.value == 'trial':
+        if self.mode.value == 'trial' or 'test':
             leg = kwargs['leg']
             OptDrum(leg).exportStl()
             file = leg.name +"motorattachbase.stl"
@@ -84,7 +86,8 @@ class SamMotor(Sofa.Prefab):
             visual = parts.addChild('MotorVisual')
             visual.addObject('MeshSTLLoader',
                              name = 'loader',
-                             filename = getLoadingLocation("../data/meshes/motor.stl", __file__),
+                             #filename = getLoadingLocation("../data/meshes/motor.stl", __file__),
+                             filename = os.path.dirname(os.path.abspath(sys.argv[0]))+"\motor.stl",
                              rotation = self.tempvisurotation.value,
                              translation = translation)
             
@@ -100,7 +103,8 @@ class SamMotor(Sofa.Prefab):
             visual = parts.addChild('LegAttachBaseVisual')
             visual.addObject('MeshSTLLoader',
                              name = 'loader',
-                             filename = getLoadingLocation("../data/meshes/"+file, __file__),
+                             #filename = getLoadingLocation("../data/meshes/"+file, __file__),
+                             filename = os.path.dirname(os.path.abspath(sys.argv[0]))+"\\"+file,
                              rotation = self.tempvisurotation.value)
             
             visual.addObject('MeshTopology',
@@ -116,16 +120,11 @@ class SamMotor(Sofa.Prefab):
         Called at the beginning of __init__.
         """
         plugins = self.addChild("RequiredPlugins")
-        plugins.addObject('RequiredPlugin', name="ArticulatedSystemPlugin")
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.IO.Mesh')
-        # Needed to use components [MeshOBJLoader,MeshSTLLoader]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Mapping.NonLinear')
-        # Needed to use components [RigidMapping]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Mass')
-        # Needed to use components [UniformMass]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.SolidMechanics.Spring')
-        # Needed to use components [RestShapeSpringsForceField]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Constant')
-        # Needed to use components [MeshTopology]
-        plugins.addObject('RequiredPlugin', name='Sofa.GL.Component.Rendering3D')
-        # Needed to use components [OglModel]
+        plugins.addObject('RequiredPlugin', 
+                            pluginName=['ArticulatedSystemPlugin',
+                                        'Sofa.Component.IO.Mesh',                       # Needed to use components [MeshOBJLoader,MeshSTLLoader]
+                                        'Sofa.Component.Mapping.NonLinear',             # Needed to use components [RigidMapping]
+                                        'Sofa.Component.Mass',                          # Needed to use components [UniformMass]
+                                        'Sofa.Component.SolidMechanics.Spring',         # Needed to use components [RestShapeSpringsForceField]
+                                        'Sofa.Component.Topology.Container.Constant',   # Needed to use components [MeshTopology]
+                                        'Sofa.GL.Component.Rendering3D'])               # Needed to use components [OglModel]

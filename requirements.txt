@@ -1,0 +1,23 @@
+matplotlib<3.9
+scipy<1.14
+pyclipper
+numpy==1.26.4
+
+# shape
+#cadquery == 2.4.0
+#nlopt==2.7.1
+cadquery==2.7.0
+gmsh >= 4.15.2
+git+https://github.com/simoncozens/beziers.py.git
+
+# motors
+#git+https://github.com/SofaComplianceRobotics/DynamixelMotorsAPI.git
+
+# optimization
+optuna
+optunahub
+cmaes
+
+#EmioLabs
+svg.py
+svg.path

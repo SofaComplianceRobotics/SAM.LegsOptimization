@@ -1,14 +1,6 @@
 from __future__ import annotations
 import os
 from math import pi, floor
-# from ..tools import checkModule
-
-# checkModule('matplotlib')
-# checkModule('scipy')
-# checkModule('gmsh')
-# checkModule('pyclipper')
-# checkModule('cadquery')
-# checkModule('beziers',gitLink='https://github.com/simoncozens/beziers.py.git')
 
 import matplotlib.pyplot as plt
 from scipy.spatial.transform import Rotation
@@ -21,7 +13,7 @@ CAD_DIRECTORY = os.path.dirname(os.path.realpath(__file__))+'/../data/meshes/leg
 FIG_DIRECTORY = os.path.dirname(os.path.realpath(__file__))+'/../data/'#+'/data/figs/'
 STL_DIRECTORY = os.path.dirname(os.path.realpath(__file__))#+'/data/cad/
 
-if __name__ == '__main__':
+if __name__ =='__main__' or __name__ == 'centerLine':
     from curvePoint import CurvePoint
 else:
     from shape.curvePoint import CurvePoint
@@ -220,10 +212,12 @@ class CenterLine:
             name=self.name
         if title is None:
             title = name+' centerline'
+
         _, ax = plt.subplots()
         ax.set_title(label=title)
-        ax.set_aspect(aspect="auto")
+        ax.set_aspect(aspect="equal", adjustable="box")
         ax.grid(True, alpha=0.3)
+        
         self.path.plot(ax)
         for line in ax.lines: line.set_color("red")
         # plt.rcParams["figure.figsize"] = (15,15)

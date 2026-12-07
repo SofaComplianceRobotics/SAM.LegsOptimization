@@ -1,16 +1,11 @@
 from math import sin, cos, pi
-
-# EmioLabs libraries
-# from utils.topology import applyRotation
-# from splib3.numerics import to_radians
-
 from scipy.spatial.transform import Rotation
 
 # Sofa Library
 import Sofa
 
 # Sam Libraries
-from sparts.samDynamixelMotors import MotorController
+from sparts.controllers.samDynamixelMotors import MotorController
 from sparts.samGUI import SamGUI
 from sparts.samLeg import SamLeg
 from sparts.samCenterPart import SamCenterPart
@@ -131,7 +126,7 @@ class Sam(Sofa.Prefab) :
         if 'centerpart' in kwargs:
             centerPartName = optCenterPart.name
             centerPartDensity = optCenterPart.density
-            centerPartpoissonRatio = optCenterPart.poissonRatio
+            centerPartPoissonRatio = optCenterPart.poissonRatio
             centerPartYoungModulus = optCenterPart.youngModulus
             centerPartCollisionMesh = optCenterPart.getCollisionTopology()
             optCenterPart.exportStl()
@@ -140,7 +135,7 @@ class Sam(Sofa.Prefab) :
         else:
             centerPartName = self.centerPartName.value
             centerPartDensity = self.centerPartMassDensity.value
-            centerPartpoissonRatio = self.centerPartPoissonRatio.value
+            centerPartPoissonRatio = self.centerPartPoissonRatio.value
             centerPartYoungModulus = self.centerPartYoungModulus.value
             centerPartCollisionMesh = [None,None]
         
@@ -189,14 +184,14 @@ class Sam(Sofa.Prefab) :
                              rotation = rotation,
                              massDensity = legsMassDensity[i] if i < len(legsMassDensity) else legsMassDensity[0],
                              poissonRatio = legsPoissonRatio[i] if i < len(legsPoissonRatio) else legsPoissonRatio[0],
-                             youngModulus =legsYoungModulus[i] if i < len(legsYoungModulus) else legsYoungModulus[0],# 3.15e5,#
+                             youngModulus = legsYoungModulus[i] if i < len(legsYoungModulus) else legsYoungModulus[0],
                              positions = legsPositions[i] if i < len(legsPositions) else legsPositions[0],
                              nodes = legsMeshData[i][0] if i < len(legsMeshData) else legsMeshData[0][0],
                              triangles = legsMeshData[i][1] if i < len(legsMeshData) else legsMeshData[0][1],
                              collisionNodes = legsCollisionMeshData[i][0] if i < len(legsCollisionMeshData) else legsCollisionMeshData[0][0],
                              collisionTriangles = legsCollisionMeshData[i][1] if i < len(legsCollisionMeshData) else legsCollisionMeshData[0][1],
-                             thickness = legsThickness[i] if i < len(legsThickness) else legsThickness[0], #5,
-                             width = legsWidth[i] if i < len(legsWidth) else legsWidth[0], #10,
+                             thickness = legsThickness[i] if i < len(legsThickness) else legsThickness[0],
+                             width = legsWidth[i] if i < len(legsWidth) else legsWidth[0],
                              mode = self.mode.value)
 
                 self.legs.append(leg)
@@ -230,7 +225,7 @@ class Sam(Sofa.Prefab) :
                                             partName = centerPartName,
                                             model = self.centerPartModel.value,
                                             massDensity = centerPartDensity,
-                                            poissonRatio = centerPartpoissonRatio,
+                                            poissonRatio = centerPartPoissonRatio,
                                             youngModulus = centerPartYoungModulus,
                                             type = self.centerPartType.value,
                                             collisionNodes = centerPartCollisionMesh[0],
@@ -240,7 +235,7 @@ class Sam(Sofa.Prefab) :
                                             mode = self.mode.value
                                             )
             
-            #self.effector = self.centerpart.addChild("Effector")
+            self.effector = self.centerpart.addChild("Effector")
 
             self.addChild(self.centerpart)
 
@@ -259,7 +254,7 @@ class Sam(Sofa.Prefab) :
                     actuators.append(motor.JointActuator.displacement)
             else:
                 actuators.append(None)
-        #self.getRoot().addObject(MotorController(actuators, name="MotorController"))
+        self.getRoot().addObject(MotorController(actuators, name="MotorController"))
 
     def addInverseComponentAndGUI(self, 
                                   targetMechaLink,
@@ -294,8 +289,8 @@ class Sam(Sofa.Prefab) :
             self.effector.addObject('PositionEffector' if not barycentric else "BarycentricCenterEffector",
                                     template = 'Rigid3', 
                                     indices = [0,1],
-                                    useDirections = [0, 0, 0, 1, 1, 1],
-                                    weight = orientationWeight,
+                                    useDirections = [0, 0, 0, 1, 0, 1],
+                                    weight =  [0, 0, 0, orientationWeight, orientationWeight, orientationWeight],
                                     effectorGoal = targetMechaLink, 
                                     name = "EffectorOrientation")
 

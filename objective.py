@@ -95,20 +95,20 @@ def generate_samples(trial)->None:
     
     low_leg.legHeight = trial.suggest_int(name = f'{low_leg.name}.legHeight',
                                             low = 80,
-                                            high = 120)
+                                            high = 200)
 
-    low_leg.motorDistanceToCenter = trial.suggest_int(name = f'{low_leg.name}.motorDistanceCenter',
-                                                        low = 50,
-                                                        high = 150)
+    # low_leg.motorDistanceToCenter = trial.suggest_int(name = f'{low_leg.name}.motorDistanceCenter',
+    #                                                     low = 50,
+    #                                                     high = 100)
     
     low_leg.centerLine.points[-1].update(coordinates=[low_leg.motorDistanceToCenter-center_part.lDiameter/2,
                                                       low_leg.legHeight-30])
     low_leg.centerLine.points[-2].update(coordinates=[low_leg.motorDistanceToCenter-center_part.lDiameter/2,
                                                       low_leg.legHeight-15-30])
 
-    low_leg.pulleyRadius = trial.suggest_int(name = f'{low_leg.name}.pulleyRadius',
-                                             low = 10,
-                                             high = 60)
+    # low_leg.pulleyRadius = trial.suggest_int(name = f'{low_leg.name}.pulleyRadius',
+    #                                          low = 10,
+    #                                          high = 70)
 
     low_leg.centerLine.points[0].update(x=-low_leg.pulleyRadius)
     low_leg.centerLine.points[1].update(x=-low_leg.pulleyRadius)
@@ -146,6 +146,7 @@ def generate_samples(trial)->None:
             low_leg_x  = trial.suggest_float(name = f'{low_leg.name}Pt.x{idx}',
                                              low = low_leg.centerLine.points[1].x,
                                              high = low_leg.centerLine.points[-1].x)
+                                            #  high = (low_leg.centerLine.points[-1].x+low_leg.centerLine.points[1].x)/2)
 
             low_leg_y  = trial.suggest_float(name = f'{low_leg.name}Pt.y{idx}',
                                              low = low_leg.centerLine.points[1].y,
@@ -172,20 +173,20 @@ def generate_samples(trial)->None:
 
     # high_leg.motorDistanceToCenter = trial.suggest_int(name = f'{high_leg.name}.motorDistanceCenter',
     #                                                    low = 50,
-    #                                                    high = 150)
+    #                                                    high = 100)
     
-    high_leg.motorDistanceToCenter = low_leg.motorDistanceToCenter
+    # high_leg.motorDistanceToCenter = low_leg.motorDistanceToCenter
 
-    high_leg.centerLine.points[-1].update(coordinates=[high_leg.motorDistanceToCenter-center_part.hDiameter/2,
+    high_leg.centerLine.points[-1].update(coordinates=[high_leg.motorDistanceToCenter-center_part.hDiameter/1.5,
                                                        high_leg.legHeight-30])
-    high_leg.centerLine.points[-2].update(coordinates=[high_leg.motorDistanceToCenter-center_part.hDiameter/2,
+    high_leg.centerLine.points[-2].update(coordinates=[high_leg.motorDistanceToCenter-center_part.hDiameter/1.5,
                                                       high_leg.legHeight-15-30])
 
     # high_leg.pulleyRadius = trial.suggest_int(name = f'{high_leg.name}.pulleyRadius',
     #                                           low = 10,
-    #                                           high = 60)
+    #                                           high = 70)
 
-    high_leg.pulleyRadius = low_leg.pulleyRadius
+    # high_leg.pulleyRadius = low_leg.pulleyRadius
 
     high_leg.centerLine.points[0].update(x=-high_leg.pulleyRadius)
     high_leg.centerLine.points[1].update(x=-high_leg.pulleyRadius)
@@ -224,7 +225,8 @@ def generate_samples(trial)->None:
             high_leg_x  = trial.suggest_float(name = f'{high_leg.name}Pt.x{idx}',
                                               low = high_leg.centerLine.points[1].x,
                                               high = high_leg.centerLine.points[-1].x)
-
+                                            #   high = (high_leg.centerLine.points[-1].x+high_leg.centerLine.points[1].x)/1.5)
+            
             high_leg_y  = trial.suggest_float(name = f'{high_leg.name}Pt.y{idx}',
                                               low = high_leg.centerLine.points[1].y,
                                               high = high_leg.centerLine.points[-1].y)
@@ -258,5 +260,3 @@ def track_trial(node,step,trial)->None:
     path = os.path.dirname(os.path.realpath(__file__))+f"/data/scores/{trial}.txt"
     with open(path,'a',encoding="utf-8") as f:
         f.write(f'Step : {step}, Score = {get_score(node)}, Target : {target_position}, TCP : {center_part_position}\n')
-
-

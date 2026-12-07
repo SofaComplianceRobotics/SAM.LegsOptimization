@@ -6,7 +6,7 @@ def helix_point(t: float,
                 turns: float = 3.0,
                 height: float = 5.0,
                 center: list[float,float,float] = [0.0, 0.0, 0.0],
-                start_angle: float = 0.0) -> Tuple[float,float,float]:
+                start_angle: float = 0.0) -> list[float,float,float]:
     """
     t: 0 -> start, 1 -> end
     returns (x,y,z)

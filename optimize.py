@@ -29,9 +29,14 @@ args = parser.parse_args()
 # Import the objective module
 print("Importing objective module from: ", args.objective[0])
 module = args.objective[0]
+sofa_root = r"C:\Users\aachafik\Softs\SOFA" 
+if sofa_root not in sys.path:
+    sys.path.append(sofa_root)
+
 sys.path.append(os.path.dirname(os.path.abspath(module)))
 sys.path.append(os.path.dirname(os.path.abspath(sys.argv[0])))
 sys.path.append(os.path.dirname(os.path.abspath(sys.argv[0]))+"/../..")
+
 o = importlib.import_module(os.path.splitext(os.path.basename(module))[0])
 
 # Create a study for optimization

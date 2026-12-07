@@ -1,15 +1,9 @@
 from __future__ import annotations
 import os
 from math import pi
-# from ..tools import checkModule
-
-# checkModule('gmsh')
-# checkModule('pyclipper')
-# checkModule('cadquery')
-
+from json import loads
 import gmsh
 import cadquery as cq
-from json import loads
 
 if __name__ =='__main__' or __name__=='optLeg':
     from centerLine import CenterLine
@@ -227,11 +221,11 @@ class OptLeg:
         crossSection = cq.Workplane("XZ",origin=(0,start.y,start.x)).rect(*self.crossSection)
         wire = cq.Workplane("YZ")
         for curve in curves:
-            wire = wire.bezier([(curve.start.y,curve.start.x),
+            swire = wire.bezier([(curve.start.y,curve.start.x),
                                 (curve.points[1].y,curve.points[1].x),
                                 (curve.points[2].y,curve.points[2].x),
                                 (curve.end.y,curve.end.x)])
-        volume = crossSection.sweep(wire,multisection=True,transition='round').val()
+        volume = crossSection.sweep(swire,multisection=True,transition='round').val()
         
         if volume.isValid() and not volume.isNull():
             volume.exportBrep(self.name+'.brep')
@@ -409,8 +403,9 @@ class OptLeg:
 
         centerLineStatus = (not bool(leftOffsetIntersection)) and (not bool(rightOffsetIntersection)) and self.centerLine.isValid()
         #shapeStatus = bool(self.getTopologyGmsh())
+        shapeStatus = bool(self.exportSTLCadQuery())
 
-        return centerLineStatus and collisionStatus #and shapeStatus #and goodMesh
+        return centerLineStatus and collisionStatus and shapeStatus #and goodMesh
 
     def update(self,**kwargs):
         if 'controlPoint' in kwargs:
@@ -420,8 +415,12 @@ class OptLeg:
         self.centerLine.update(kwargs=kwargs)
 
 if __name__ == "__main__":
-    leg = OptLeg(name='test')
+    leg = OptLeg(name='test',
+                centerLine=CenterLine(name='leg',
+                                      numberOfPoints=2,
+                                      controlPoints=[[[0,0],0.55228475*75,90],
+                                                     [[75,75],0.55228475*75,0]]))
     #leg.getTopologyGmsh()
     #leg.getCollisionTopologyGmsh()
-    #leg.centerLine.plot()
-    print(leg.isValid())
+    leg.centerLine.plot()
+    #print(leg.isValid())

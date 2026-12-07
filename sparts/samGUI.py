@@ -1,8 +1,5 @@
 from math import pi
 
-# EmioLabs Libraries
-# from parts.emio import EmioGUI
-
 # Sofa Library
 import Sofa
 import Sofa.ImGui as MyGui

@@ -1,6 +1,6 @@
 import os.path
 import sys
-from math import sin, cos, pi
+from math import sin, cos, pi, atan2, degrees
 import numpy as np
 
 # EmioLabs Libraries
@@ -12,7 +12,6 @@ from scipy.spatial.transform import Rotation
 
 # Sofa Library
 import Sofa
-
 
 class SamLeg(Sofa.Prefab):
     """
@@ -70,28 +69,27 @@ class SamLeg(Sofa.Prefab):
     ```
     """
     prefabData = [
-        {'name': 'legName', 'type': 'string', 'help': '', 'default': None},        
-        {'name': 'positionOnMotor', 'type': 'string', 'help': 'clockwiseup, counterclockwiseup, clockwisedown, or counterclockwisedown', 'default': 'clockwiseup'},
-        {'name': 'model', 'type': 'string', 'help': '["beam", "cosserat", "tetra"]', 'default': "beam"},
+                    {'name': 'legName', 'type': 'string', 'help': '', 'default': None},        
+                    {'name': 'positionOnMotor', 'type': 'string', 'help': 'clockwiseup, counterclockwiseup, clockwisedown, or counterclockwisedown', 'default': 'clockwiseup'},
+                    {'name': 'model', 'type': 'string', 'help': '["beam", "cosserat", "tetra"]', 'default': "beam"},
        
-        {'name': 'massDensity', 'type': 'float', 'help': '', 'default': 1.22e-6},
-        {'name': 'poissonRatio', 'type': 'float', 'help': '', 'default': 0.45},
-        {'name': 'youngModulus', 'type': 'float', 'help': '', 'default': 3.5e4},
-        {'name': 'rotation', 'type': 'Vec3d', 'help': '', 'default': [0.0, 0.0, 0.0]},
-        {'name': 'translation', 'type': 'Vec3d', 'help': '', 'default': [0.0, 0.0, 0.0]},
+                    {'name': 'massDensity', 'type': 'float', 'help': '', 'default': 1.22e-6},
+                    {'name': 'poissonRatio', 'type': 'float', 'help': '', 'default': 0.45},
+                    {'name': 'youngModulus', 'type': 'float', 'help': '', 'default': 3.5e4},
+                    {'name': 'rotation', 'type': 'Vec3d', 'help': '', 'default': [0.0, 0.0, 0.0]},
+                    {'name': 'translation', 'type': 'Vec3d', 'help': '', 'default': [0.0, 0.0, 0.0]},
        
-        {'name': 'positions', 'type': 'Rigid3::VecCoord', 'help': '', 'default': None},
-        {'name': 'crossSectionShape', 'type': 'string', 'help': '"circular" or "rectangular"', 'default': "rectangular"},
-        {'name': 'radius', 'type': 'float', 'help': '', 'default': 5.},
-        {'name': 'thickness', 'type': 'float', 'help': '', 'default': 5},
-        {'name': 'width', 'type': 'float', 'help': '', 'default': 10},
-        {'name': 'nodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
-        {'name': 'triangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
-        {'name': 'collisionNodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
-        {'name': 'collisionTriangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
-        {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
-
-    ]
+                    {'name': 'positions', 'type': 'Rigid3::VecCoord', 'help': '', 'default': None},
+                    {'name': 'crossSectionShape', 'type': 'string', 'help': '"circular" or "rectangular"', 'default': "rectangular"},
+                    {'name': 'radius', 'type': 'float', 'help': '', 'default': 5.},
+                    {'name': 'thickness', 'type': 'float', 'help': '', 'default': 5},
+                    {'name': 'width', 'type': 'float', 'help': '', 'default': 10},
+                    {'name': 'nodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
+                    {'name': 'triangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
+                    {'name': 'collisionNodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
+                    {'name': 'collisionTriangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
+                    {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
+                ]
     
     _validState = False
     
@@ -121,7 +119,7 @@ class SamLeg(Sofa.Prefab):
 
         if self._checkData():
             self._addBeamModel()
-            if self.mode.value == 'trial':
+            if self.mode.value == 'trial' or 'test':
                 self._addVisualModel()
             self._validState = True
 
@@ -148,12 +146,14 @@ class SamLeg(Sofa.Prefab):
         """
         
         # First check relative to the simulation file
-        filePath = getLoadingLocation(os.path.dirname(os.path.abspath(sys.argv[0])) + '/data/meshes/legs/' + filename, __file__)
+        #filePath = getLoadingLocation(os.path.dirname(os.path.abspath(sys.argv[0])) + '/data/meshes/legs/' + filename, __file__)
+        filePath = os.path.dirname(os.path.abspath(sys.argv[0])) + '/' + filename
         if os.path.isfile(filePath):
             return filePath
             
         # Then check relative to the leg.py file
-        filePath = getLoadingLocation(os.path.dirname(os.path.abspath(__file__)) + "/../data/meshes/legs/" + filename, __file__)
+        #filePath = getLoadingLocation(os.path.dirname(os.path.abspath(__file__)) + "/../data/meshes/legs/" + filename, __file__)
+        filePath = os.path.dirname(os.path.abspath(__file__)) + "/" + filename
         if os.path.isfile(filePath):
             return filePath
         
@@ -367,63 +367,62 @@ class SamLeg(Sofa.Prefab):
         The indices are used to create the mapping between the rigidified and deformable parts.
         The function also returns the index pairs for the mapping.
         """
-        indicesRigidified1 = []
-        indicesRigidified2 = []
+        indices_rigidified_pulley = []
+        indices_rigidified_tcp = []
         indicesDeformable = []
         positions = topology.position.value
+        leg_start_position = positions[0]
+        leg_end_position = positions[-1]
+
 
         #First the base
+        pulley_fixture_length = 10
+        pulley_fixture_width = 5
+        pulley_fixture_depth = 17.5
         
-        boxes = [[0, 0, -5., 10., 20., 5.]]
+        leg_index = int(self.name.value[-1])
+        angle = -2*leg_index*pi/6
         
-        tr = positions[0]
-        indice = int(self.name.value[-1])
-        te = indice*pi/6
-        
-        rot = [[cos(te),0,-sin(te)],[0,1,0],[sin(te),0,cos(te)]]
-        
-        obox = [[]*10]*len(boxes)
-        for idx,box in enumerate(boxes):
-            obox[idx] = [0,box[1],box[2],
-                         0,box[1],box[5],
-                         0,box[4],box[5],
-                         box[3]-box[0]]
-            
-            obox[idx][0:3] = np.dot(rot,obox[idx][0:3]) + tr
-            obox[idx][3:6] = np.dot(rot,obox[idx][3:6]) + tr
-            obox[idx][6:9] = np.dot(rot,obox[idx][6:9]) + tr
+        rot = [[cos(angle),0,-sin(angle)],[0,1,0],[sin(angle),0,cos(angle)]]
+                
+        obox = [0,  0                     ,-pulley_fixture_width/2,
+                0,  0                     ,pulley_fixture_width/2,
+                0,  pulley_fixture_depth  ,pulley_fixture_width/2,
+                pulley_fixture_length]
 
-            indR, indD = self._getIndicesInOrientedBox(positions=positions, obox=obox[idx])
-            # print(f'Ins : {indR1}, Outs : {indD1}')
+        obox[0:3] = np.dot(rot,obox[0:3]) + leg_start_position
+        obox[3:6] = np.dot(rot,obox[3:6]) + leg_start_position
+        obox[6:9] = np.dot(rot,obox[6:9]) + leg_start_position
 
-            indicesRigidified1 = list(np.unique(indicesRigidified1 + indR))
-            indicesDeformable = indD if len(indicesDeformable) == 0 else np.intersect1d(indicesDeformable, indD)
-        indexExtremity = getExtremityFromBase(topology, indicesRigidified1[0])
-        positionExtremity = positions[indexExtremity]
+        indices_rigidified_pulley, indicesDeformable = self._getIndicesInOrientedBox(positions=positions, obox=obox)
+
+        # indexExtremity = getExtremityFromBase(topology, indices_rigidified_pulley[0])
+        # leg_end_position = positions[indexExtremity]
 
         self.leg.addObject('BoxROI',
-                           name = 'legEndMotor', 
+                           name = 'legEndMotor',
                            template ='Vec3',
                            drawROI = True,
                            position = positions,
                            orientedBox = obox)
 
+        # Second the extremity        
 
-        # Second the extremity
-        boxes = [[0, -15., -5., 10., 2.5, 5.]]
-        for idx,box in enumerate(boxes):
-            obox[idx] = [0,box[1],box[2],
-                         0,box[1],box[5],
-                         0,box[4],box[5],
-                         box[3]-box[0]]
-            
-            obox[idx][0:3] = np.dot(rot,obox[idx][0:3]) + positionExtremity
-            obox[idx][3:6] = np.dot(rot,obox[idx][3:6]) + positionExtremity
-            obox[idx][6:9] = np.dot(rot,obox[idx][6:9]) + positionExtremity
+        tcp_fixture_length = 10
+        tcp_fixture_width = 5
+        tcp_fixture_depth = 15
+        
+        obox = [0,  -tcp_fixture_width/2, 0,
+                0,  -tcp_fixture_width/2, tcp_fixture_depth,
+                0,  tcp_fixture_width/2,  tcp_fixture_depth,
+                tcp_fixture_length]
 
-            indR, indD = self._getIndicesInOrientedBox(positions = positions, obox = obox[idx])
-            indicesRigidified2 = list(np.unique(indicesRigidified2 + indR))
-            indicesDeformable = np.intersect1d(indicesDeformable, indD)
+        obox[0:3] = np.dot(rot,obox[0:3]) + leg_end_position
+        obox[3:6] = np.dot(rot,obox[3:6]) + leg_end_position
+        obox[6:9] = np.dot(rot,obox[6:9]) + leg_end_position
+
+        indices_rigidified_tcp, indicesOut = self._getIndicesInOrientedBox(positions = positions, obox = obox)
+        indicesDeformable = np.intersect1d(indicesDeformable, indicesOut)
 
         self.leg.addObject('BoxROI',
                            name = 'legEndTCP',
@@ -435,20 +434,20 @@ class SamLeg(Sofa.Prefab):
         indexPairs = []
         incr = [0, 0, 0]
         for index in range(len(positions)):
-            if index in indicesRigidified1:
+            if index in indices_rigidified_pulley:
                 indexPairs.append([0, incr[0]])
                 incr[0] += 1
-            elif index in indicesRigidified2:
+            elif index in indices_rigidified_tcp:
                 indexPairs.append([1, incr[1]])
                 incr[1] += 1
             else:
                 indexPairs.append([2, incr[2]])
                 incr[2] += 1
 
-        assert len(indicesRigidified1) != 0, "The position of the leg seems to be incorrect."
-        assert len(indicesRigidified2) != 0, "The position of the leg seems to be incorrect."
+        assert len(indices_rigidified_pulley) != 0, "The position of the leg seems to be incorrect."
+        assert len(indices_rigidified_tcp) != 0, "The position of the leg seems to be incorrect."
         assert len(indicesDeformable) != 0, "The position of the leg seems to be incorrect."
-        return indicesRigidified1, indicesRigidified2, indicesDeformable, indexPairs
+        return indices_rigidified_pulley, indices_rigidified_tcp, indicesDeformable, indexPairs
     
     def _addCollision(self):
         collision = self.leg.addChild("Collision")
@@ -470,30 +469,22 @@ class SamLeg(Sofa.Prefab):
         Add the RequiredPlugins of the Leg class.
         """
         plugins = self.addChild("RequiredPlugins")
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.IO.Mesh')
-        # Needed to use components [MeshOBJLoader]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Dynamic')
-        # Needed to use components [EdgeSetTopologyContainer]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Constant')
-        # Needed to use components [MeshTopology]
-        plugins.addObject('RequiredPlugin', name='Sofa.GL.Component.Rendering3D')
-        # Needed to use components [OglModel]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Grid')
-        # Needed to use components [RegularGridTopology]
-        plugins.addObject('RequiredPlugin', name='SoftRobots')
-        plugins.addObject('RequiredPlugin', name='BeamAdapter')
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Mapping.Linear')
-        # Needed to use components [SubsetMultiMapping]
-        plugins.addObject('RequiredPlugin', name='Cosserat')
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.SolidMechanics.FEM.Elastic')
-        # Needed to use components [TetrahedronFEMForceField]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Mapping.NonLinear')
-        # Needed to use components [RigidMapping]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Constraint.Projective')
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Engine.Generate')
-        # Needed to use components [VolumeFromTriangles]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Collision.Geometry')
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Engine.Select')
+        plugins.addObject('RequiredPlugin', 
+                            pluginName=['Sofa.Component.IO.Mesh',
+                                        'Sofa.Component.Topology.Container.Dynamic',
+                                        'Sofa.Component.Topology.Container.Constant',   # Needed to use components [MeshTopology]
+                                        'Sofa.GL.Component.Rendering3D',                # Needed to use components [OglModel]
+                                        'Sofa.Component.Topology.Container.Grid',       # Needed to use components [RegularGridTopology]
+                                        'SoftRobots',
+                                        'BeamAdapter',
+                                        'Sofa.Component.Mapping.Linear',                # Needed to use components [SubsetMultiMapping]
+                                        'Cosserat',
+                                        'Sofa.Component.SolidMechanics.FEM.Elastic',    # Needed to use components [TetrahedronFEMForceField]
+                                        'Sofa.Component.Mapping.NonLinear',             # Needed to use components [RigidMapping]
+                                        'Sofa.Component.Constraint.Projective',
+                                        'Sofa.Component.Engine.Generate',               # Needed to use components [VolumeFromTriangles]
+                                        'Sofa.Component.Collision.Geometry',
+                                        'Sofa.Component.Engine.Select'])
 
     def attachBase(self, attach, index) -> None:
         """

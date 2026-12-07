@@ -21,14 +21,11 @@ from animation import Movements
 #  2 - trial : for running a specific successful trial, requires setting the study name and trial number
 #  3 - test : for using a customized shape which can be defined below at Leg Creation section
 
-mode = 'trial' 
-#config1
-# study_name = 'no-name-33d159f7-222c-479e-a350-10578a57c9ae'
-# trial_number = '32'
+mode = 'test' #optimization, trial, test
 
-#config2
 study_name = 'no-name-24d6c80a-3090-4cc5-ae7e-8642c47ff59e'
 trial_number = '94'
+
 
 trial_path = os.path.dirname(os.path.realpath(__file__))+'/../results/'+study_name+'/'+trial_number+'/params.json'
 
@@ -38,88 +35,83 @@ center_part_density = 1.24e-6
 center_part_young_modulus = 2.5e6 #3.5e4
 center_part_poisson_ratio = 0.35 #0.45
 center_part_high_fixture_thickness = 2.5
-center_part_high_diameter = 40
+center_part_high_diameter = 40*2.5
 center_part_low_fixture_thickness = 2.5
-center_part_low_diameter = 40
-center_part_leg_height_difference = 60
+center_part_low_diameter = 40*2.5
+center_part_leg_height_difference = 40
 
 # Short Leg parameters
 low_leg_name = 'low'
-low_leg_points = 5
+low_leg_points = 4
 low_leg_cross_section = [10,5]
-low_leg_height = 80 #80
 low_leg_beams = 30
-low_leg_young_modulus = 400e3 #189e6
-low_leg_poisson_ratio = 0.47
-low_leg_density = 1.16e-6
-low_leg_motor_distance_center = 100
-low_leg_pulley_radius = 50
-low_leg_pulley_fixture_depth = 30
+low_leg_young_modulus = 3.5e4#400e3#210e6 #189e6
+low_leg_poisson_ratio = 0.47#0.27
+low_leg_density = 1.16e-6#7.9e-6
+low_leg_motor_distance_center = 72
+low_leg_pulley_radius = 58-center_part_leg_height_difference
+low_leg_pulley_fixture_depth = 17.5
 low_leg_center_part_fixture_depth = 15
-
+low_leg_height = low_leg_motor_distance_center+low_leg_pulley_radius-center_part_low_diameter/2 #80
+low_leg_pulley_radius = 58
 # Long leg parameters #TO Do create class parameters for motors, legs
 high_leg_name = 'high'
-high_leg_points = 5
+high_leg_points = 4
 high_leg_cross_section = [10,5]
 high_leg_beams = 30
-high_leg_young_modulus = 400e3 #189e3
-high_leg_poisson_ratio = 0.47
-high_leg_density = 1.16e-6
-high_leg_motor_distance_center = 100
-high_leg_pulley_radius = 50
-high_leg_pulley_fixture_depth = 30
+high_leg_young_modulus = 3.5e4#400e3#210e6 #189e3
+high_leg_poisson_ratio = 0.47#0.27
+high_leg_density = 1.16e-6#7.9e-6
+high_leg_motor_distance_center = 72
+high_leg_pulley_radius = 58
+high_leg_pulley_fixture_depth = 17.5
 high_leg_center_part_fixture_depth = 15
+high_leg_height = high_leg_motor_distance_center+high_leg_pulley_radius-center_part_high_diameter/2
 
 # Movement sequence
-sequence_of_movements = 'p0.5+ty-ty+tx-tx+tz-tz+rx-rx+rz-rz'
+sequence_of_movements = 'p0.5+ty-ty+tx-tx+ty-ty+rx-rx+ry-ry'
 default_duration_per_movement = 3
-movements_limits = {'-tx':50,'+tx':50,
-                    '-ty':30,'+ty':120,
-                    '-tz':50,'+tz':50,
+movements_limits = {'-tx':25,'+tx':25,
+                    '-ty':50,'+ty':50,
+                    '-tz':25,'+tz':25,
                     '-rx':pi/3,'+rx':pi/3,
                     '-ry':pi/3,'+ry':pi/3,
                     '-rz':pi/3,'+rz':pi/3}
 time_step = 0.01
 
 # Simulation targets
-weight = 0.750
+weight = 0.400
 #force = 1
+
+low_leg_start_curv = 0.25
+low_leg_end_curv = 0.25
+
+high_leg_start_curv = 0.40
+high_leg_end_curv = 0.40
 
 low_leg_control_points = [[[-low_leg_pulley_radius, -low_leg_pulley_fixture_depth],0.1,90],
                           
-                          [[-low_leg_pulley_radius, 0],20,90,0.1,270],
-                          
-                          
-                          [[(low_leg_motor_distance_center-center_part_low_diameter/2-low_leg_pulley_radius)/2,
-                            (low_leg_height-low_leg_pulley_fixture_depth-low_leg_center_part_fixture_depth)/2]
-                            ,35,-45],
-                          
+                          [[-low_leg_pulley_radius, 0],(low_leg_motor_distance_center+low_leg_pulley_radius)*low_leg_start_curv,90,0.1,270],
 
                           [[low_leg_motor_distance_center-center_part_low_diameter/2,
-                            low_leg_height-low_leg_pulley_fixture_depth-low_leg_center_part_fixture_depth]
-                            ,0.1,90,20,270],
+                            low_leg_height]
+                            ,0.1,0,(low_leg_motor_distance_center+low_leg_pulley_radius)*low_leg_end_curv,180],
                           
-                          [[low_leg_motor_distance_center-center_part_low_diameter/2,
-                            low_leg_height-low_leg_pulley_fixture_depth]
-                            ,0.1,90]]
+                          [[low_leg_motor_distance_center-center_part_low_diameter/2+low_leg_center_part_fixture_depth,
+                            low_leg_height]
+                            ,0.1,0]]
 
 high_leg_control_points = [[[-high_leg_pulley_radius, -high_leg_pulley_fixture_depth],0.1,90],
                            
-                           [[-high_leg_pulley_radius, 0],20,90,0.1,270],
-                           
-
-                           [[(high_leg_motor_distance_center-center_part_high_diameter/2-high_leg_pulley_radius)/2,
-                             (low_leg_height+center_part_leg_height_difference-high_leg_pulley_fixture_depth-high_leg_center_part_fixture_depth)/2]
-                             ,35,-45],
-                           
+                           [[-high_leg_pulley_radius, 0],(high_leg_motor_distance_center+high_leg_pulley_radius)*high_leg_start_curv,90,0.1,270],
 
                            [[high_leg_motor_distance_center-center_part_high_diameter/2,
-                             low_leg_height+center_part_leg_height_difference-high_leg_pulley_fixture_depth-high_leg_center_part_fixture_depth]
-                             ,0.1,90,20,270],
+                             high_leg_height]
+                             ,0.1,0,(high_leg_motor_distance_center+high_leg_pulley_radius)*high_leg_end_curv,180],
 
-                           [[high_leg_motor_distance_center-center_part_high_diameter/2,
-                             low_leg_height+center_part_leg_height_difference-high_leg_pulley_fixture_depth]
-                             ,0.1,90]]
+                           [[high_leg_motor_distance_center-center_part_high_diameter/2+high_leg_center_part_fixture_depth,
+                             high_leg_height]
+                             ,0.1,0]]
 
 center_part = OptCenterPart(name = center_part_name,
                             density = center_part_density,
@@ -133,7 +125,8 @@ center_part = OptCenterPart(name = center_part_name,
                             lDepth = low_leg_center_part_fixture_depth,
                             lThickness = center_part_low_fixture_thickness,
                             lDiameter = center_part_low_diameter,
-                            heightDifference = center_part_leg_height_difference)
+                            heightDifference = center_part_leg_height_difference,
+                            lowLegHeight=low_leg_height)
 
 low_leg = OptLeg(name = low_leg_name,
                  ltype = 'low_leg',
@@ -152,7 +145,7 @@ low_leg = OptLeg(name = low_leg_name,
 high_leg = OptLeg(name = high_leg_name,
                   ltype = 'high_leg',
                   crossSection = high_leg_cross_section,
-                  legHeight = low_leg_height+center_part_leg_height_difference,
+                  legHeight = high_leg_height,
                   youngModulus = high_leg_young_modulus,
                   poissonRatio = high_leg_poisson_ratio,
                   density = high_leg_density,
@@ -167,19 +160,28 @@ movements = Movements(sequence = sequence_of_movements,
                       defaultMovementsDuration = default_duration_per_movement,
                       movementsLimits = movements_limits,
                       dt = time_step)
-
+leg_width = high_leg.centerLine.endCoordinates[0]-high_leg.centerLine.startCoordinates[0]
+total_width = high_leg.pulleyRadius+high_leg.motorDistanceToCenter
+print(total_width-leg_width)
 if mode == 'trial':
    high_leg.fromTrial(filepath = trial_path)
    low_leg.fromTrial(filepath = trial_path)
    center_part.fromTrial(filepath = trial_path)
+  #  high_leg.crossSection=[10,5]
+  #  high_leg.youngModulus = 400e3#3.5e4
+  #  high_leg.density = 1.16e-6
+  #  high_leg.poissonRatio = 0.47
+   
+  #  low_leg.crossSection=[10,5]
+  #  low_leg.youngModulus = 400e3#3.5e4
+  #  low_leg.density = 1.16e-6
+  #  low_leg.poissonRatio = 0.47
 
-  #  high_leg.crossSection=[5,0.75]
-  #  low_leg.crossSection=[5,0.75]
-  #  hname=study_name+'_'+trial_number+'_'+high_leg.name+'_'+str(high_leg.crossSection)
-  #  lname=study_name+'_'+trial_number+'_'+low_leg.name+'_'+str(low_leg.crossSection)
+#    hname=study_name+'_'+trial_number+'_'+high_leg.name+'_'+str(high_leg.crossSection)
+#    lname=study_name+'_'+trial_number+'_'+low_leg.name+'_'+str(low_leg.crossSection)
+#    high_leg.exportCadQuery(name=hname,extension='.step')
+#    low_leg.exportCadQuery(name=lname,extension='.step')
 
-  #  high_leg.exportCadQuery(name=hname,extension='.step')
-  #  low_leg.exportCadQuery(name=lname,extension='.step')
 
   #  high_leg.centerLine.exportSvg(name=hname, withNodes=True)
   #  low_leg.centerLine.exportSvg(name=lname, withNodes=True)
@@ -190,10 +192,10 @@ if mode == 'trial':
   #  low_leg.centerLine.exportDxf(name=lname)   
   #  low_leg.centerLine.plot()
   #  high_leg.centerLine.plot()
-
-if __name__=="__main__":
    
-   high_leg.fromTrial(filepath = trial_path)
-   low_leg.fromTrial(filepath = trial_path)
-   high_leg.exportCadQuery('.step')
-   low_leg.exportCadQuery('.step')
+# if __name__=="__main__":
+   
+  #  high_leg.fromTrial(filepath = trial_path)
+  #  low_leg.fromTrial(filepath = trial_path)
+  #  high_leg.exportCadQuery('.step')
+  #  low_leg.exportCadQuery('.step')

@@ -1,10 +1,10 @@
 from __future__ import annotations
 import os
-from math import pi, sin, cos, sqrt, acos
-import gmsh
+from math import pi, sin, cos
 from json import dump
-import cadquery as cq
 from json import loads
+import gmsh
+import cadquery as cq
 
 CAD_DIRECTORY = os.path.dirname(os.path.realpath(__file__))+'/../data/meshes/centerparts/'
 FIG_DIRECTORY = os.path.dirname(os.path.realpath(__file__))+'/../data/'#+'/data/figs/'
@@ -25,7 +25,8 @@ class OptCenterPart:
                  hDepth:float=15,
                  hThickness:float=2.5,
                  hDiameter:float=40,
-                 heightDifference:float=40):
+                 heightDifference:float=40,
+                 lowLegHeight:float=180):
         
         self.name = name
         self.density = density
@@ -41,6 +42,7 @@ class OptCenterPart:
         self.hDiameter = hDiameter
         self.hThickness = hThickness
         self.height = self.legHeightDifference+self.lDepth+self.hThickness
+        self.lowLegHeight=lowLegHeight
 
     def exportStl(self,path=CAD_DIRECTORY)-> bool:
         low_thickness = self.lThickness
@@ -168,6 +170,7 @@ class OptCenterPart:
 
     def exportJson(self,path=CAD_DIRECTORY)->bool:
         data = {}
+        tcp_height = self.lowLegHeight-self.legHeightDifference/2
         cone_height = self.height
         
         # low_fixture_thickness = 2*self.lThickness+self.lcrossSection[1]
@@ -176,19 +179,19 @@ class OptCenterPart:
         # cone_high_diameter = self.hDiameter-high_fixture_thickness
         # cone_low_diameter = self.lDiameter-low_fixture_thickness
 
-        high_z = cone_height/2-self.hThickness
-        low_z = -cone_height/2+self.lDepth
+        high_z = cone_height/2#-self.hThickness
+        low_z = -cone_height/2#+self.lDepth
 
         high_radius = self.hDiameter/2
         low_radius = self.lDiameter/2
  
-        data['initialPosition'] = [[0, -180, 0, 1, 0, 0, 0]]
-        data['attachPositionInLocalCoord'] = [[                    0,   low_z,  -low_radius,             0.000, 0.000,  -0.707,  -0.707],
-                                              [                    0,   high_z,  high_radius,           -0.707, -0.707, 0.000, 0.000],
-                                              [-low_radius*cos(pi/6),   low_z,   low_radius*sin(pi/6),  -0.610,-0.610, -0.350, -0.350],
-                                              [-high_radius*cos(pi/6),  high_z, -high_radius*sin(pi/6), -0.350,-0.350, -0.610, -0.610],
-                                              [ low_radius*cos(pi/6),   low_z,   low_radius*sin(pi/6),  -0.610,-0.610, 0.350, 0.350],
-                                              [ high_radius*cos(pi/6),  high_z, -high_radius*sin(pi/6), -0.350,-0.350, 0.610, 0.610]]
+        data['initialPosition'] = [[0, -1*tcp_height, 0, 1, 0, 0, 0]]
+        data['attachPositionInLocalCoord'] = [[                          0,  low_z,            -(low_radius-15),  -0.5, 0.5, -0.5, -0.5],
+                                              [                          0, high_z,            (high_radius-15), -0.5, -0.5, 0.5, -0.5],
+                                              [ -(low_radius-15)*cos(pi/6),  low_z,   (low_radius-15)*sin(pi/6), -0.682518113, -0.184848656, 0.184848656, -0.682518113],
+                                              [-(high_radius-15)*cos(pi/6), high_z, -(high_radius-15)*sin(pi/6), -0.682518113, 0.184848656, -0.184848656, -0.682518113],
+                                              [  (low_radius-15)*cos(pi/6),  low_z,   (low_radius-15)*sin(pi/6), -0.184848656, -0.682518113, 0.682518113, -0.184848656],
+                                              [ (high_radius-15)*cos(pi/6), high_z, -(high_radius-15)*sin(pi/6), 0.184848656, -0.682518113, 0.682518113, 0.184848656]]
         
         with open(path+self.name+'.json','w',encoding="utf-8") as f:
             dump(data,f)

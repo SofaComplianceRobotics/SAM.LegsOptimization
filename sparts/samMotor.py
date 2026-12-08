@@ -74,7 +74,7 @@ class SamMotor(Sofa.Prefab):
         
         self.addObject('ArticulatedHierarchyContainer')
         
-        if self.mode.value == 'trial':
+        if self.mode.value == 'trial' or 'test':
             leg = kwargs['leg']
             OptDrum(leg).exportStl()
             file = leg.name +"motorattachbase.stl"

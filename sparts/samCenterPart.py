@@ -1,7 +1,8 @@
-import Sofa
-import os, sys
-import numpy as np
+import os
+import sys
 import json
+import Sofa
+import numpy as np
 from splib3.loaders import getLoadingLocation
 from utils.topology import getIndicesInBox
 
@@ -42,18 +43,18 @@ class SamCenterPart(Sofa.Prefab):
     """
 
     prefabData = [
-        {'name': 'positions', 'type': 'Rigid3::VecCoord', 'help': '', 'default': None},
-        {'name': 'partName', 'type': 'string', 'help': '', 'default': None},
-        {'name': 'model', 'type': 'string', 'help': 'model between tetra and beam', 'default': 'beam'},
-        {'name': 'massDensity', 'type': 'float', 'help': '', 'default': 1.220e-6},
-        {'name': 'poissonRatio', 'type': 'float', 'help': '', 'default': 0.45},
-        {'name': 'youngModulus', 'type': 'float', 'help': '', 'default': 3.5e4}, 
-        {'name': 'color', 'type': 'Vec4d', 'help': '', 'default': [1, 1, 1, 1]},
-        {'name': 'rotation', 'type': 'Vec3d', 'help': '', 'default': [0, 0, 0]},
-        {'name': 'collisionNodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
-        {'name': 'collisionTriangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
-        {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
-    ]
+                    {'name': 'positions', 'type': 'Rigid3::VecCoord', 'help': '', 'default': None},
+                    {'name': 'partName', 'type': 'string', 'help': '', 'default': None},
+                    {'name': 'model', 'type': 'string', 'help': 'model between tetra and beam', 'default': 'beam'},
+                    {'name': 'massDensity', 'type': 'float', 'help': '', 'default': 1.220e-6},
+                    {'name': 'poissonRatio', 'type': 'float', 'help': '', 'default': 0.45},
+                    {'name': 'youngModulus', 'type': 'float', 'help': '', 'default': 3.5e4}, 
+                    {'name': 'color', 'type': 'Vec4d', 'help': '', 'default': [1, 1, 1, 1]},
+                    {'name': 'rotation', 'type': 'Vec3d', 'help': '', 'default': [0, 0, 0]},
+                    {'name': 'collisionNodes', 'type': 'vector<Vec3d>', 'help': '', 'default': None},
+                    {'name': 'collisionTriangles', 'type': 'vector<Triangle>', 'help': '', 'default': None},
+                    {'name': 'mode', 'type': 'string', 'help': '', 'default': 'trial'}
+                ]
 
     def __init__(self, *args, **kwargs):
         Sofa.Prefab.__init__(self, *args, **kwargs)
@@ -195,16 +196,13 @@ class SamCenterPart(Sofa.Prefab):
 
     def _addRequiredPlugins(self):
         plugins = self.addChild("RequiredPlugins")
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Constant')
-        # Needed to use components [MeshTopology]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Topology.Container.Grid')
-        # Needed to use components [RegularGridTopology]
-        plugins.addObject('RequiredPlugin', name='Sofa.GL.Component.Rendering3D')
-        # Needed to use components [OglModel]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Engine.Generate')
-        # Needed to use components [GenerateRigidMass]
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Collision.Geometry')
-        plugins.addObject('RequiredPlugin', name='Sofa.Component.Engine.Select')
+        plugins.addObject('RequiredPlugin', 
+                            pluginName=['Sofa.Component.Topology.Container.Constant',   # Needed to use components [MeshTopology]
+                                        'Sofa.Component.Topology.Container.Grid',       # Needed to use components [RegularGridTopology]
+                                        'Sofa.GL.Component.Rendering3D',                # Needed to use components [OglModel]
+                                        'Sofa.Component.Engine.Generate',               # Needed to use components [GenerateRigidMass]
+                                        'Sofa.Component.Collision.Geometry',
+                                        'Sofa.Component.Engine.Select'])
         
     def _addCollision(self):
         collision = self.addChild('Collision')
